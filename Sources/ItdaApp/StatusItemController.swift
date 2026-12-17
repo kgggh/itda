@@ -14,8 +14,7 @@ final class StatusItemController: NSObject {
         super.init()
 
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "textformat.abc", accessibilityDescription: "Itda")
-            button.image?.isTemplate = true
+            button.image = Self.itdaGlyph
             button.toolTip = "Itda — 파일을 여기에 끌어다 놓으세요"
 
             // 메뉴바 버튼 자체는 드래그를 안 받으므로 전용 뷰를 덮어씌운다.
@@ -37,17 +36,39 @@ final class StatusItemController: NSObject {
 
     private func refreshIcon() {
         guard let button = statusItem.button else { return }
-        let symbol: String
         if controller.isRunning {
-            symbol = "arrow.triangle.2.circlepath"
+            button.image = Self.symbol("arrow.triangle.2.circlepath")
         } else if let job = controller.lastJob, job.failures > 0 {
-            symbol = "exclamationmark.triangle"
+            button.image = Self.symbol("exclamationmark.triangle")
         } else {
-            symbol = "textformat.abc"
+            button.image = Self.itdaGlyph
         }
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Itda")
-        button.image?.isTemplate = true
     }
+
+    private static func symbol(_ name: String) -> NSImage? {
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Itda")
+        image?.isTemplate = true
+        return image
+    }
+
+    /// 앱 아이콘과 같은 "잇" 글자. 템플릿 이미지라 라이트/다크 메뉴바 색을 따른다.
+    private static let itdaGlyph: NSImage = {
+        let glyph = "잇" as NSString
+        let font = NSFont(name: "AppleSDGothicNeo-Bold", size: 15)
+            ?? NSFont.systemFont(ofSize: 15, weight: .bold)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
+        let textSize = glyph.size(withAttributes: attributes)
+        let size = NSSize(width: ceil(textSize.width), height: 18)
+        let image = NSImage(size: size, flipped: false) { rect in
+            glyph.draw(at: NSPoint(x: (rect.width - textSize.width) / 2,
+                                   y: (rect.height - textSize.height) / 2),
+                       withAttributes: attributes)
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "Itda"
+        return image
+    }()
 
     // MARK: - 메뉴
 
