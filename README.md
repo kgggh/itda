@@ -28,7 +28,23 @@ APFS는 한글 파일명을 NFD(자소 분리: `ㅎ+ㅏ+ㄴ+ㄱ+...`)로도 NFC(
 
 ## 설치
 
-### 빌드하기 (Xcode 없이, Command Line Tools만으로)
+### 다운로드해서 바로 쓰기 (추천 — 코드 몰라도 됨)
+
+1. **[최신 릴리스 다운로드](https://github.com/kgggh/itda/releases/latest)** 페이지에서
+   `Itda-x.x.x.zip`을 받습니다 (Assets 펼치면 보입니다)
+2. 받은 zip은 보통 더블클릭 없이도 자동으로 풀립니다 (`Itda.app`이 나타남).
+   안 풀리면 더블클릭
+3. `Itda.app`을 **Applications 폴더(응용 프로그램)로 드래그**
+4. 아래 "처음 실행할 때" 안내대로 한 번만 허용하면 끝
+
+터미널을 쓸 수 있다면 한 번에 (파일명에 버전이 들어가 있어서, 최신 릴리스 URL을
+API로 찾아 받습니다 — 그래서 버전이 올라가도 이 명령 그대로 써도 됩니다):
+```bash
+curl -L "$(curl -s https://api.github.com/repos/kgggh/itda/releases/latest | grep browser_download_url | cut -d '"' -f4)" -o Itda.zip
+ditto -x -k Itda.zip /Applications
+```
+
+### 빌드하기 (개발자용 — Xcode 없이, Command Line Tools만으로)
 
 ```bash
 git clone https://github.com/kgggh/itda.git
