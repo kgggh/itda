@@ -139,4 +139,4 @@ swift test           # ItdaKit 단위 테스트
 
 ## 라이선스
 
-TODO
+[MIT](LICENSE)
