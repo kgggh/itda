@@ -151,7 +151,7 @@ struct SettingsView: View {
     private var about: some View {
         Form {
             Section("버전") {
-                LabeledContent("Itda", value: ItdaVersion.current)
+                LabeledContent("잇다", value: ItdaVersion.current)
                 Toggle("새 버전 자동 확인", isOn: $settings.checkForUpdates)
                 HStack {
                     Button("지금 확인") { Updater.shared.check(userInitiated: true) }

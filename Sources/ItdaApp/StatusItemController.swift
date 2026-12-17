@@ -15,7 +15,7 @@ final class StatusItemController: NSObject {
 
         if let button = statusItem.button {
             button.image = Self.itdaGlyph
-            button.toolTip = "Itda — 파일을 여기에 끌어다 놓으세요"
+            button.toolTip = "잇다 — 파일을 여기에 끌어다 놓으세요"
 
             // 메뉴바 버튼 자체는 드래그를 안 받으므로 전용 뷰를 덮어씌운다.
             let dropView = StatusDropView(frame: button.bounds)
@@ -46,7 +46,7 @@ final class StatusItemController: NSObject {
     }
 
     private static func symbol(_ name: String) -> NSImage? {
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Itda")
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: "잇다")
         image?.isTemplate = true
         return image
     }
@@ -66,7 +66,7 @@ final class StatusItemController: NSObject {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Itda"
+        image.accessibilityDescription = "잇다"
         return image
     }()
 
@@ -126,7 +126,7 @@ final class StatusItemController: NSObject {
 
         menu.addItem(.separator())
         add(menu, "설정…", #selector(openSettings), key: ",")
-        add(menu, "Itda 종료", #selector(quit), key: "q")
+        add(menu, "잇다 종료", #selector(quit), key: "q")
         return menu
     }
 

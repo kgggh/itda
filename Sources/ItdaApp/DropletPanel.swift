@@ -121,7 +121,7 @@ struct DropletView: View {
             Button("패널 숨기기") { settings.dropletVisible = false }
             Button("항상 위에 표시") { settings.dropletAlwaysOnTop.toggle() }
             Divider()
-            Button("Itda 종료") { NSApp.terminate(nil) }
+            Button("잇다 종료") { NSApp.terminate(nil) }
         }
     }
 

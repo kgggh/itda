@@ -129,7 +129,7 @@ final class Updater {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "최신 버전입니다"
-        alert.informativeText = "Itda \(ItdaVersion.current)"
+        alert.informativeText = "잇다 \(ItdaVersion.current)"
         alert.addButton(withTitle: "확인")
         alert.runModal()
     }

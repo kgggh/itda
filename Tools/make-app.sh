@@ -48,8 +48,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <!-- 기본 이름은 파일 이름(Itda.app)과 같아야 한다. 그래야 Finder가 아래 .lproj의
+         현지화 이름 "잇다"를 보여준다. 파일 이름은 Quick Action·설치 안내가 의존하므로 그대로 둔다. -->
     <key>CFBundleName</key><string>Itda</string>
     <key>CFBundleDisplayName</key><string>Itda</string>
+    <key>CFBundleDevelopmentRegion</key><string>ko</string>
+    <key>LSHasLocalizedDisplayName</key><true/>
     <key>CFBundleIdentifier</key><string>app.itda.Itda</string>
     <key>CFBundleExecutable</key><string>Itda</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -60,7 +64,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <!-- 메뉴바 전용. Dock에 아이콘을 만들지 않는다. -->
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSHumanReadableCopyright</key><string>Itda</string>
+    <key>NSHumanReadableCopyright</key><string>잇다</string>
     <!-- 데스크탑·다운로드·문서 폴더 접근 시 사용자에게 보여줄 설명 -->
     <key>NSDesktopFolderUsageDescription</key>
     <string>데스크탑의 파일 이름에서 분리된 한글 자소를 합치려면 접근 권한이 필요합니다.</string>
@@ -73,6 +77,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+
+# Finder·Launchpad·Spotlight는 .lproj가 있어야 CFBundleDisplayName을 보여준다.
+for lang in ko en; do
+    mkdir -p "$APP/Contents/Resources/$lang.lproj"
+    printf '"CFBundleName" = "잇다";\n"CFBundleDisplayName" = "잇다";\n' \
+        > "$APP/Contents/Resources/$lang.lproj/InfoPlist.strings"
+done
 
 "$ROOT/Tools/make-icon.sh" "$APP/Contents/Resources/AppIcon.icns"
 
