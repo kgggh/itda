@@ -36,13 +36,11 @@ final class StatusItemController: NSObject {
 
     private func refreshIcon() {
         guard let button = statusItem.button else { return }
-        if controller.isRunning {
-            button.image = Self.symbol("arrow.triangle.2.circlepath")
-        } else if let job = controller.lastJob, job.failures > 0 {
-            button.image = Self.symbol("exclamationmark.triangle")
-        } else {
-            button.image = Self.itdaGlyph
-        }
+        // 메뉴바 아이콘은 늘 "잇". 작업 중일 때만 잠깐 바뀐다.
+        // 실패는 메뉴를 열면 이유와 함께 보이므로, 아이콘을 경고로 바꿔 계속 남겨두지 않는다.
+        button.image = controller.isRunning
+            ? Self.symbol("arrow.triangle.2.circlepath")
+            : Self.itdaGlyph
     }
 
     private static func symbol(_ name: String) -> NSImage? {
@@ -87,10 +85,18 @@ final class StatusItemController: NSObject {
             let header = NSMenuItem(title: "최근: \(job.headline)", action: nil, keyEquivalent: "")
             header.isEnabled = false
             menu.addItem(header)
+            if let detail = job.detail, job.renamed > 0 {
+                let item = NSMenuItem(title: "    \(detail)", action: nil, keyEquivalent: "")
+                item.isEnabled = false
+                menu.addItem(item)
+            }
             for name in job.sampleNames.prefix(3) {
                 let item = NSMenuItem(title: "    \(name)", action: nil, keyEquivalent: "")
                 item.isEnabled = false
                 menu.addItem(item)
+            }
+            if !job.problems.isEmpty {
+                add(menu, "    바꾸지 못한 파일 보기…", #selector(openHistory), key: "")
             }
             menu.addItem(.separator())
         }
@@ -98,8 +104,9 @@ final class StatusItemController: NSObject {
         add(menu, "선택한 폴더 합치기…", #selector(chooseFolders), key: "o")
 
         if let session = controller.undoableSession {
-            let undo = add(menu, "되돌리기", #selector(undo), key: "z")
-            undo.toolTip = "세션 \(session)"
+            let count = controller.undoableCount.map { " (\($0)개)" } ?? ""
+            let undo = add(menu, "방금 바꾼 이름 원래대로\(count)", #selector(undo), key: "z")
+            undo.toolTip = "마지막으로 바꾼 파일 이름을 바꾸기 전으로 돌립니다. (기록 \(session))"
         }
 
         if settings.showReverseDirection {
@@ -159,6 +166,7 @@ final class StatusItemController: NSObject {
     @objc private func toggleDroplet() { settings.dropletVisible.toggle() }
     @objc private func toggleWatch() { settings.watchEnabled.toggle() }
     @objc private func openSettings() { AppDelegate.shared?.showSettings() }
+    @objc private func openHistory() { AppDelegate.shared?.showSettings(tab: .history) }
     @objc private func quit() { NSApp.terminate(nil) }
 }
 

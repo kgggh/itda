@@ -63,7 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - 설정 창
 
-    func showSettings() {
+    func showSettings(tab: SettingsTab? = nil) {
+        if let tab { SettingsNavigation.shared.tab = tab }
         if settingsWindow == nil {
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 460, height: 420),

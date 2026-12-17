@@ -86,10 +86,14 @@ struct DropletView: View {
                               lineWidth: isTargeted ? 2.5 : 1)
 
             VStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 34, weight: .light))
+                // 아이콘은 늘 "잇". 결과(성공·실패)는 아래 글자로만 알린다.
+                Text("잇")
+                    .font(.custom("AppleSDGothicNeo-Bold", size: 36))
                     .foregroundStyle(isTargeted ? Color.accentColor : .secondary)
-                    .symbolEffect(.pulse, isActive: controller.isRunning)
+                    .opacity(controller.isRunning ? 0.4 : 1)
+                    .animation(controller.isRunning
+                               ? .easeInOut(duration: 0.6).repeatForever(autoreverses: true) : .default,
+                               value: controller.isRunning)
 
                 Text(headline)
                     .font(.system(size: 13, weight: .semibold))
@@ -97,7 +101,10 @@ struct DropletView: View {
 
                 Text(subheadline)
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(hasProblems ? Color.orange : .secondary)
+                    .onTapGesture {
+                        if hasProblems { AppDelegate.shared?.showSettings(tab: .history) }
+                    }
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .frame(height: 28, alignment: .top)
@@ -114,7 +121,7 @@ struct DropletView: View {
         .contextMenu {
             Button("설정…") { AppDelegate.shared?.showSettings() }
             if let session = controller.undoableSession {
-                Button("되돌리기") { controller.undoLast() }
+                Button("방금 바꾼 이름 원래대로") { controller.undoLast() }
                     .help("세션 \(session)")
             }
             Divider()
@@ -125,28 +132,25 @@ struct DropletView: View {
         }
     }
 
-    private var icon: String {
-        if controller.isRunning { return "arrow.triangle.2.circlepath" }
-        if isTargeted { return "arrow.down.circle" }
-        guard let job = controller.lastJob else {
-            return settings.form == .nfc ? "textformat.abc" : "character.textbox"
-        }
-        if job.failures > 0 { return "exclamationmark.triangle" }
-        if job.renamed > 0 { return "checkmark.circle" }
-        return settings.form == .nfc ? "textformat.abc" : "character.textbox"
-    }
-
     private var headline: String {
         if controller.isRunning { return "처리 중…" }
         if isTargeted { return "여기에 놓기" }
         return settings.form.koreanLabel
     }
 
+    private var hasProblems: Bool {
+        !controller.isRunning && !isTargeted && (controller.lastJob?.problemCount ?? 0) > 0
+    }
+
     private var subheadline: String {
         if controller.isRunning { return "" }
         if isTargeted { return "파일·폴더 모두 가능" }
         guard let job = controller.lastJob else { return "파일을 끌어다 놓으세요" }
-        if let detail = job.detail { return "\(job.headline) · \(detail)" }
+        if job.problemCount > 0 {
+            return job.renamed > 0
+                ? "\(job.renamed)개 바꿈 · \(job.problemCount)개 못 바꿈\n눌러서 이유 보기"
+                : "\(job.headline)\n눌러서 이유 보기"
+        }
         if job.renamed > 0, let first = job.sampleNames.first {
             return job.renamed == 1 ? first : "\(job.headline)"
         }

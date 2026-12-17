@@ -2,7 +2,17 @@ import SwiftUI
 import AppKit
 import ItdaKit
 
+enum SettingsTab: Hashable { case general, watching, history, about }
+
+/// 메뉴나 드롭 패널에서 설정 창의 특정 탭을 바로 열 때 쓴다.
+@MainActor
+final class SettingsNavigation: ObservableObject {
+    static let shared = SettingsNavigation()
+    @Published var tab: SettingsTab = .general
+}
+
 struct SettingsView: View {
+    @ObservedObject private var navigation = SettingsNavigation.shared
     @ObservedObject private var settings = Settings.shared
     @ObservedObject private var controller = ItdaController.shared
 
@@ -10,10 +20,11 @@ struct SettingsView: View {
     @State private var quickActionError: String?
 
     var body: some View {
-        TabView {
-            general.tabItem { Label("일반", systemImage: "gearshape") }
-            watching.tabItem { Label("자동 감시", systemImage: "eye") }
-            about.tabItem { Label("정보", systemImage: "info.circle") }
+        TabView(selection: $navigation.tab) {
+            general.tabItem { Label("일반", systemImage: "gearshape") }.tag(SettingsTab.general)
+            watching.tabItem { Label("자동 감시", systemImage: "eye") }.tag(SettingsTab.watching)
+            history.tabItem { Label("기록", systemImage: "clock") }.tag(SettingsTab.history)
+            about.tabItem { Label("정보", systemImage: "info.circle") }.tag(SettingsTab.about)
         }
         .frame(width: 460, height: 420)
     }
@@ -159,33 +170,108 @@ struct SettingsView: View {
                     Link("GitHub", destination: URL(string: "https://github.com/\(ItdaVersion.repository)")!)
                 }
             }
+        }
+        .formStyle(.grouped)
+    }
 
-            Section("되돌리기 기록") {
+    // MARK: - 기록
+
+    private var history: some View {
+        Form {
+            Section {
                 if controller.history.isEmpty {
-                    Text("아직 없습니다.")
+                    Text("아직 한 작업이 없습니다.")
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 }
-                ForEach(controller.history.prefix(8)) { job in
-                    HStack {
-                        Text(job.headline)
-                        if job.automatic {
-                            Text("자동")
-                                .font(.caption2)
-                                .padding(.horizontal, 5).padding(.vertical, 1)
-                                .background(Capsule().fill(Color.secondary.opacity(0.15)))
-                        }
-                        Spacer()
-                        Text(job.at, style: .time)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                ForEach(controller.history.prefix(20)) { job in
+                    HistoryRow(job: job)
                 }
+            } header: {
+                Text("최근 작업")
+            } footer: {
                 if controller.undoableSession != nil {
-                    Button("마지막 작업 되돌리기") { controller.undoLast() }
+                    HStack {
+                        Spacer()
+                        Button("방금 바꾼 이름 원래대로") { controller.undoLast() }
+                    }
                 }
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// 기록 한 줄. 바꾸지 못한 파일이 있으면 펼쳐서 파일마다 이유와 해결 방법을 보여준다.
+private struct HistoryRow: View {
+    let job: JobSummary
+    @State private var expanded = true
+
+    var body: some View {
+        if job.problems.isEmpty {
+            summary
+        } else {
+            DisclosureGroup(isExpanded: $expanded) {
+                ForEach(job.problems) { problem in
+                    ProblemRow(problem: problem)
+                }
+                if job.needsPermission {
+                    Button("권한 설정 열기") {
+                        let url = "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders"
+                        if let url = URL(string: url) { NSWorkspace.shared.open(url) }
+                    }
+                }
+            } label: {
+                summary
+            }
+        }
+    }
+
+    private var summary: some View {
+        HStack {
+            if !job.problems.isEmpty {
+                Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+            }
+            Text(job.detail.map { "\(job.headline) · \($0)" } ?? job.headline)
+            if job.automatic {
+                Text("자동")
+                    .font(.caption2)
+                    .padding(.horizontal, 5).padding(.vertical, 1)
+                    .background(Capsule().fill(Color.secondary.opacity(0.15)))
+            }
+            Spacer()
+            Text(job.at, style: .time)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct ProblemRow: View {
+    let problem: JobProblem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(problem.name).fontWeight(.medium)
+                Spacer()
+                Button("Finder에서 보기") {
+                    NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: problem.folderPath)
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+            }
+            Text(problem.folder)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(problem.reason)
+                .font(.callout)
+            if let hint = problem.hint {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
