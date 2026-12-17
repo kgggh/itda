@@ -38,11 +38,10 @@ trap 'rm -f "$NOTES_FILE"' EXIT
 {
     echo "## 설치"
     echo
-    echo '```'
-    echo "xattr -d com.apple.quarantine Itda.app   # 다운로드 후 격리 속성 제거"
-    echo '```'
-    echo
-    echo "또는 \`Itda.app\`을 우클릭 → 열기. 자세한 설치 안내는 README를 참고하세요."
+    echo "서명되지 않은 앱이라 처음 열 때 macOS가 한 번 막습니다. macOS 15 Sequoia"
+    echo "이상이면 더블클릭 → 경고 닫기 → **시스템 설정 → 개인정보 보호 및 보안**에서"
+    echo "**그래도 열기**를 눌러야 합니다 (우클릭 → 열기나 \`xattr -d\`만으로는 부족합니다)."
+    echo "자세한 단계는 README의 \"처음 실행할 때\" 절을 참고하세요."
 } > "$NOTES_FILE"
 
 gh release create "$TAG" "$ZIP" \
