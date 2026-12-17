@@ -46,7 +46,7 @@ trap 'rm -f "$NOTES_FILE"' EXIT
 
 gh release create "$TAG" "$ZIP" \
     --repo "$REPO" \
-    --title "Itda $VERSION" \
+    --title "잇다 $VERSION" \
     --notes-file "$NOTES_FILE" \
     $DRAFT_FLAG
 
