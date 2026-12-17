@@ -166,6 +166,10 @@ public final class UndoLog {
         }
         plan += snapshot.entries.reversed().map { ($0.target, $0.original) }
 
+        // 그 사이 옮겨지거나 지워진 파일은 되돌릴 대상이 아니다. 실패로 치면 기록이 지워지지 않아
+        // 누를 때마다 같은 실패가 반복되므로 조용히 건너뛴다.
+        plan = plan.filter { RawFS.exists($0.current) }
+
         var results: [ItdaResult] = []
         for step in plan {
             results.append(ItdaResult(path: step.current, outcome: restore(step.current, to: step.back)))

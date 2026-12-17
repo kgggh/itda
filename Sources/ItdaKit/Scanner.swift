@@ -54,7 +54,11 @@ public enum ItdaScanner {
     public static func scan(_ rootPaths: [String], options: ScanOptions = ScanOptions()) -> [ItdaItem] {
         var found: [Data: ItdaItem] = [:]
 
-        for rootPath in rootPaths {
+        for given in rootPaths {
+            // 되돌리기 기록에 상대 경로가 남으면 다른 작업 폴더(예: 앱)에서 되돌릴 때 찾지 못한다.
+            // 절대 경로로 바꾸되 바이트는 그대로 둔다(정규화하지 않는다).
+            let rootPath = given.hasPrefix("/")
+                ? given : FileManager.default.currentDirectoryPath + "/" + given
             guard let st = RawFS.lstat(rootPath), (st.st_mode & S_IFMT) != S_IFLNK else { continue }
             // 들어온 경로는 NFD로 뭉개져 있을 수 있으므로 디스크의 진짜 이름을 되짚는다.
             guard let trueName = RawFS.trueName(of: rootPath) else { continue }

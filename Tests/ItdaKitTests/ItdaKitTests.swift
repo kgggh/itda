@@ -258,6 +258,36 @@ struct UndoTests {
         #expect(box.log.session(id: session) == nil)
     }
 
+    @Test("그 사이 지워진 파일은 실패로 치지 않고 기록을 지운다")
+    func missingFilesAreSkipped() throws {
+        let box = try Sandbox()
+        try box.touch("남는파일.txt")
+        try box.touch("지울파일.txt")
+
+        let session = try #require(box.run().undoSessionID)
+        try FileManager.default.removeItem(at: box.root.appendingPathComponent(box.nfc("지울파일.txt")))
+
+        let undone = box.log.undo(sessionID: session)
+        #expect(undone.failureCount == 0)
+        #expect(undone.renamedCount == 1)
+        #expect(box.log.session(id: session) == nil)
+    }
+
+    @Test("상대 경로로 실행해도 기록은 절대 경로로 남는다")
+    func relativePathsAreRecordedAbsolute() throws {
+        let box = try Sandbox()
+        try box.touch("상대경로.txt")
+        let previous = FileManager.default.currentDirectoryPath
+        FileManager.default.changeCurrentDirectoryPath(box.root.path)
+        defer { FileManager.default.changeCurrentDirectoryPath(previous) }
+
+        let items = ItdaScanner.scan(["./" + box.nfd("상대경로.txt")])
+        let report = ItdaRenamer.apply(items, log: box.log)
+        let session = try #require(report.undoSessionID)
+        let entries = try #require(box.log.session(id: session)).entries
+        #expect(entries.allSatisfy { $0.original.hasPrefix("/") })
+    }
+
     @Test("기록 목록은 최신순이다")
     func listingIsNewestFirst() throws {
         let box = try Sandbox()
