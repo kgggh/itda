@@ -14,8 +14,22 @@ VERSION="$(sed -n 's/.*current = "\(.*\)".*/\1/p' Sources/ItdaKit/Version.swift)
 echo "▸ Itda $VERSION ($CONFIG) 빌드"
 
 if [ "$CONFIG" = "release" ]; then
-    swift build -c release --arch arm64 --arch x86_64
-    BIN_DIR="$ROOT/.build/apple/Products/Release"
+    # `swift build --arch arm64 --arch x86_64`를 한 번에 돌리면 멀티 아키텍처 병합을
+    # xcbuild(Xcode 전용)에 맡기는 빌드 시스템으로 전환돼서 Command Line Tools만으로는
+    # 실패한다. 그래서 아키텍처마다 따로 빌드하고 lipo로 직접 합친다.
+    echo "  (arm64, x86_64 각각 빌드 후 lipo로 병합)"
+    swift build -c release --arch arm64
+    swift build -c release --arch x86_64
+
+    BIN_DIR="$ROOT/.build/universal-release"
+    rm -rf "$BIN_DIR"
+    mkdir -p "$BIN_DIR"
+    for product in ItdaApp itda; do
+        lipo -create \
+            "$ROOT/.build/arm64-apple-macosx/release/$product" \
+            "$ROOT/.build/x86_64-apple-macosx/release/$product" \
+            -output "$BIN_DIR/$product"
+    done
 else
     swift build
     BIN_DIR="$ROOT/.build/debug"

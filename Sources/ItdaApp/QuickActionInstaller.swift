@@ -175,10 +175,17 @@ enum QuickActionInstaller {
 
     /// 선택한 항목을 CLI에 넘기고, 결과를 알림으로 띄운다.
     /// Quick Action은 출력을 보여주지 않으므로 알림이 유일한 피드백이다.
+    ///
+    /// CLI 경로는 설치 당시 절대경로를 박아두지 않고, 실행될 때마다 번들 ID로 다시 찾는다.
+    /// 안 그러면 `Itda.app`을 `/Applications`로 옮기거나 새 버전으로 바꿔치기한 순간
+    /// Quick Action이 존재하지 않는 경로를 가리키게 된다. 그 조회가 실패할 때만
+    /// 설치 당시 경로로 폴백한다.
     private static func script(cliPath: String) -> String {
         let quoted = cliPath.replacingOccurrences(of: "'", with: "'\\''")
         return """
-        BIN='\(quoted)'
+        APP="$(osascript -e 'POSIX path of (path to application id "app.itda.Itda")' 2>/dev/null)"
+        BIN="${APP%/}/Contents/MacOS/itda-cli"
+        [ -x "$BIN" ] || BIN='\(quoted)'
         [ -x "$BIN" ] || { \
         osascript -e 'display notification "Itda.app을 찾을 수 없습니다" with title "자소 합치기"'; exit 1; }
         OUT="$("$BIN" --quiet "$@" 2>&1)"

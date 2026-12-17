@@ -6,6 +6,16 @@ macOS에서 한글 파일명이 자소 분리(NFD)로 깨지는 걸 자소 합�
 메뉴바 앱, 데스크탑 드롭 패널(위젯 모양), Finder 우클릭(빠른 동작), 폴더 자동 감시, CLI까지
 하나의 엔진(`ItdaKit`)을 공유하는 진입점 여러 개로 구성되어 있습니다.
 
+## 요구 사항
+
+- **macOS 14 Sonoma 이상** — `onChange(of:)` 신버전 API, 심볼 애니메이션(`symbolEffect`)
+  등 Sonoma에서 새로 생긴 SwiftUI API를 써서, 이보다 낮은 macOS에서는 빌드도 실행도
+  되지 않습니다. 더 낮은 버전까지 지원하려면 해당 API들을 대체해야 합니다
+- **Apple Silicon, Intel 모두 지원** — `./Tools/make-app.sh release`가 유니버설
+  바이너리(arm64 + x86_64)로 빌드합니다. Rosetta 설치 여부와 무관하게 둘 다 네이티브로 동작
+- macOS 전용입니다. Windows·Linux 버전은 없고, 애초에 이 문제(파일명 자소 분리)가
+  macOS/APFS 쪽 현상이라 다른 OS에서는 필요하지도 않습니다
+
 ## 왜 필요한가
 
 APFS는 한글 파일명을 NFD(자소 분리: `ㅎ+ㅏ+ㄴ+ㄱ+...`)로도 NFC(자소 합치기: 완성형 음절
